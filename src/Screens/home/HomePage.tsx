@@ -23,7 +23,7 @@ export default function HomePage() {
     } = useAppSelector(state => state.conversation)
     const selectedConversation = conversations.find(
             conversation => conversation.id === selectedConversationId) ?? null
-    const { showCreateRoom, setShowCreateRoom, handleCreateRoom } = useCreateRoom()
+    const { showCreateRoom, openCreateRoom, closeCreateRoom, handleCreateRoom, isCreatingRoom, createRoomError } = useCreateRoom()
 
     useRealtimeChat(conversations,authUser);
     useLoadConversations()
@@ -49,7 +49,7 @@ export default function HomePage() {
                     onSelect={conversation => {
                         dispatch(selectConversation(conversation.id))
                     }}
-                    onCreateRoom={() => setShowCreateRoom(true)}
+                    onCreateRoom={openCreateRoom}
                 />
                 <section className="chat-panel">
                     <ChatPanel
@@ -81,8 +81,10 @@ export default function HomePage() {
                             name: item.name,
                             image: item.image,
                         }))}
-                    onClose={() => setShowCreateRoom(false)}
+                    onClose={closeCreateRoom}
                     onConfirm={handleCreateRoom}
+                    isCreating={isCreatingRoom}
+                    error={createRoomError}
                 />
             )}
         </>
