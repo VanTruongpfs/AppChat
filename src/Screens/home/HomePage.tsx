@@ -11,6 +11,8 @@ import { useRealtimeChat } from '../../hooks/useRealtimeChat'
 import { useUserOnlineStatus } from '../../hooks/useUserOnlineStatus'
 import { useLeaveRoom } from '../../hooks/useLeaveRoom'
 import '../../styles/css/HomePage.scss'
+import { useLogout } from '../../hooks/useLogout'
+
 
 export default function HomePage() {
     const dispatch = useAppDispatch()
@@ -36,6 +38,7 @@ export default function HomePage() {
         handleSendMessage,
         handleLoadMore,
     } = useChatMessages(selectedConversation, authUser)
+    const { handleLogout, isLoggingOut } = useLogout()
     const { onlineStatus, isCheckingOnline } = useUserOnlineStatus(selectedConversation)
     const {handleLeaveRoom, isLeavingRoom, leaveRoomError} = useLeaveRoom(selectedConversation)
 
@@ -51,6 +54,9 @@ export default function HomePage() {
                         dispatch(selectConversation(conversation.id))
                     }}
                     onCreateRoom={openCreateRoom}
+                    currentUser={authUser}
+                    isLoggingOut={isLoggingOut}
+                    onLogout={handleLogout}
                 />
                 <section className="chat-panel">
                     <ChatPanel
