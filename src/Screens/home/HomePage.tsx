@@ -32,6 +32,7 @@ export default function HomePage() {
         currentError,
         currentLoading,
         currentHasMore,
+        currentMembers,
         handleSendMessage,
         handleLoadMore,
     } = useChatMessages(selectedConversation, authUser)
@@ -70,6 +71,7 @@ export default function HomePage() {
                         onLeaveRoom={handleLeaveRoom}
                         isLeavingRoom={isLeavingRoom}
                         leaveRoomError={leaveRoomError}
+                        members={currentMembers}
                     />
                 </section>
             </div>

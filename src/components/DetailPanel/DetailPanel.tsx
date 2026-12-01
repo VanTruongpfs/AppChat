@@ -1,17 +1,26 @@
 import type { ConversationData } from '../conversations/Conversation'
-
+import type { RoomMember } from '../chat/types'
+import { useEffect, useState } from 'react'
 type DetailPanelProps = {
     conversation: ConversationData | null
     onLeaveRoom: () => void
     isLeavingRoom: boolean
     leaveRoomError: string
+    members: RoomMember[]
 }
-
+const MEMBER_LIMIT = 5
 const DetailPanel = ({ conversation ,
                          onLeaveRoom,
                          isLeavingRoom,
-                         leaveRoomError,}: DetailPanelProps) => {
+                         leaveRoomError, members}: DetailPanelProps) => {
+    const [showAllMembers, setShowAllMembers] = useState(false)
+    useEffect(() => {
+        setShowAllMembers(false)
+    }, [conversation?.id])
+
+    const visibleMembers = showAllMembers ? members : members.slice(0, MEMBER_LIMIT)
     if (!conversation) {
+
         return (
             <div className="details-panel">
                 <div className="details-empty">Không có cuộc trò chuyện được chọn.</div>
@@ -54,13 +63,29 @@ const DetailPanel = ({ conversation ,
                 </button>
             </div>
 
-            <div className="details-section">
-                <div className="details-section-head">
-                    <span className="details-section-title">Thành viên nhóm</span>
-                    <span className="details-section-sub">3 thành viên</span>
-                    <i className="bi bi-chevron-right"></i>
+            {conversation.isGroup && (
+                <div className="details-section">
+                    <div className="details-section-head">
+                        <span className="details-section-title">Thành viên nhóm</span>
+                        <span className="details-section-sub">{members.length} thành viên</span>
+                    </div>
+                        {visibleMembers.map(member => (
+                            <div className="details-item" key={member.id}>
+                                <i className="bi bi-person-circle"></i>
+                                <span>{member.name}</span>
+                            </div>
+                        ))}
+                        {members.length > MEMBER_LIMIT && (
+                            <button
+                                type="button"
+                                className="details-view-all"
+                                onClick={() => setShowAllMembers(prev => !prev)}
+                            >
+                                {showAllMembers ? "Thu gọn" : `Xem tất cả (${members.length})`}
+                            </button>
+                        )}
                 </div>
-            </div>
+            )}
 
             <div className="details-section">
                 <div className="details-section-head">
