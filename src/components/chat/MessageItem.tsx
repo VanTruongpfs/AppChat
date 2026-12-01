@@ -9,6 +9,7 @@ export default function MessageItem({
                                         avatar,
                                         senderName
                                     }: MessageItemProps) {
+    const  displayName = message.senderName ?? senderName;
     return (
         <div className={`message-row ${
             message.isMine
@@ -20,13 +21,13 @@ export default function MessageItem({
                 <img
                     className="message-row__avatar"
                     src={avatar}
-                    alt={senderName}
+                    alt={displayName}
                 />
             )}
             <div className="message-row__content">
                 {!message.isMine && (
                     <span className="message-row__sender">
-                        {senderName}
+                        {displayName}
                     </span>
                 )}
                 <div className={`message-bubble ${

@@ -10,7 +10,6 @@ import { useLoadConversations } from '../../hooks/useLoadConversations'
 import { useRealtimeChat } from '../../hooks/useRealtimeChat'
 import { useUserOnlineStatus } from '../../hooks/useUserOnlineStatus'
 import { useLeaveRoom } from '../../hooks/useLeaveRoom'
-import { useLogout } from '../../hooks/useLogout'
 import '../../styles/css/HomePage.scss'
 
 export default function HomePage() {
@@ -24,7 +23,7 @@ export default function HomePage() {
     } = useAppSelector(state => state.conversation)
     const selectedConversation = conversations.find(
             conversation => conversation.id === selectedConversationId) ?? null
-    const { showCreateRoom, setShowCreateRoom, handleCreateRoom } = useCreateRoom()
+    const { showCreateRoom, openCreateRoom, closeCreateRoom, handleCreateRoom, isCreatingRoom, createRoomError } = useCreateRoom()
 
     useRealtimeChat(conversations,authUser);
     useLoadConversations()
@@ -33,12 +32,12 @@ export default function HomePage() {
         currentError,
         currentLoading,
         currentHasMore,
+        currentMembers,
         handleSendMessage,
         handleLoadMore,
     } = useChatMessages(selectedConversation, authUser)
     const { onlineStatus, isCheckingOnline } = useUserOnlineStatus(selectedConversation)
     const {handleLeaveRoom, isLeavingRoom, leaveRoomError} = useLeaveRoom(selectedConversation)
-    const { handleLogout, isLoggingOut } = useLogout()
 
     return (
         <>
@@ -48,13 +47,10 @@ export default function HomePage() {
                     selectedConversationId={selectedConversationId}
                     isLoadingConversations={isLoadingConversations}
                     conversationsError={conversationsError}
-                    currentUser={authUser}
-                    isLoggingOut={isLoggingOut}
                     onSelect={conversation => {
                         dispatch(selectConversation(conversation.id))
                     }}
-                    onCreateRoom={() => setShowCreateRoom(true)}
-                    onLogout={handleLogout}
+                    onCreateRoom={openCreateRoom}
                 />
                 <section className="chat-panel">
                     <ChatPanel
@@ -75,6 +71,7 @@ export default function HomePage() {
                         onLeaveRoom={handleLeaveRoom}
                         isLeavingRoom={isLeavingRoom}
                         leaveRoomError={leaveRoomError}
+                        members={currentMembers}
                     />
                 </section>
             </div>
@@ -86,8 +83,10 @@ export default function HomePage() {
                             name: item.name,
                             image: item.image,
                         }))}
-                    onClose={() => setShowCreateRoom(false)}
+                    onClose={closeCreateRoom}
                     onConfirm={handleCreateRoom}
+                    isCreating={isCreatingRoom}
+                    error={createRoomError}
                 />
             )}
         </>

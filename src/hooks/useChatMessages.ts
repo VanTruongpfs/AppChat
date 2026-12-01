@@ -2,7 +2,16 @@ import { useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from '../app/hook'
 import type { ConversationData } from '../components/conversations/Conversation'
 import type { MessageData } from '../components/chat/types'
-import { setError, setMessages, setHasMore, setLoading, setPage, appendMessages, prependMessages } from '../components/chat/ChatSlice'
+import {
+    setError,
+    setMessages,
+    setHasMore,
+    setLoading,
+    setPage,
+    appendMessages,
+    prependMessages,
+    setMembers
+} from '../components/chat/ChatSlice'
 import { getChatMessages } from '../services/chatService'
 import { sendChatMessage } from '../services/sendChatService'
 import {decodeEmoji} from '../utils/emojiCode'
@@ -16,6 +25,7 @@ export function useChatMessages(
         messagesByConversation,
         pageByConversation,
         hasMoreByConversation,
+        membersByConversation,
         loadingByConversation,
         errorByConversation,
     } = useAppSelector(state => state.chat)
@@ -36,19 +46,27 @@ export function useChatMessages(
                         .map((m) => ({
                             id: m.id,
                             text: decodeEmoji(m.mes),
-                            time: m.createAt ? new Date(m.createAt.replace(" ", "T")).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "",
+                            time: m.createAt ? new Date(m.createAt.replace(" ", "T")).toLocaleTimeString("vi-VN", {
+                                hour: "2-digit",
+                                minute: "2-digit"
+                            }) : "",
                             isMine: m.name === authUser,
+                            senderName: m.name,
                             type: "text" as const,
                         }))
                         .sort((a, b) => a.id - b.id)
-                    dispatch(setMessages({ conversationId: id, messages }))
-                    dispatch(setHasMore({ conversationId: id, hasMore: result.hasMore }))
-                    dispatch(setLoading({ conversationId: id, loading: false }))
+                    dispatch(setMessages({conversationId: id, messages}))
+                    dispatch(setMembers({conversationId: id, members: result.members ?? []}))
+                    dispatch(setHasMore({conversationId: id, hasMore: result.hasMore}))
+                    dispatch(setLoading({conversationId: id, loading: false}))
                 }
             } catch (err) {
                 if (isMounted) {
-                    dispatch(setError({ conversationId: id, error: err instanceof Error ? err.message : "Không tải được tin nhắn." }))
-                    dispatch(setLoading({ conversationId: id, loading: false }))
+                    dispatch(setError({
+                        conversationId: id,
+                        error: err instanceof Error ? err.message : "Không tải được tin nhắn."
+                    }))
+                    dispatch(setLoading({conversationId: id, loading: false}))
                 }
             }
         }
@@ -63,7 +81,7 @@ export function useChatMessages(
     const currentError = selectedConversation ? errorByConversation[selectedConversation.id] : ""
     const currentLoading = selectedConversation ? loadingByConversation[selectedConversation.id] : false
     const currentHasMore = selectedConversation ? hasMoreByConversation[selectedConversation.id] : false
-
+    const currentMembers = selectedConversation ? membersByConversation[selectedConversation.id] ?? [] : []
     const handleSendMessage = async (text: string) => {
         const conversation = selectedConversation;
         const content = text.trim();
@@ -103,6 +121,7 @@ export function useChatMessages(
                     text: decodeEmoji(m.mes),
                     time: m.createAt ? new Date(m.createAt.replace(" ", "T")).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "",
                     isMine: m.name === authUser,
+                    senderName: m.name,
                     type: "text" as const,
                 }))
                 .sort((a, b) => a.id - b.id)
@@ -123,6 +142,7 @@ export function useChatMessages(
         currentError,
         currentLoading,
         currentHasMore,
+        currentMembers,
         handleSendMessage,
         handleLoadMore,
     }

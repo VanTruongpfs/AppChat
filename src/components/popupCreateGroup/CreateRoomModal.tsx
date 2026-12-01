@@ -12,8 +12,10 @@ export type CreateRoomModal = {
     friends: FriendOption[];
     onClose: () => void;
     onConfirm: (data:CreateRoomInput) => void;
+    isCreating: boolean;
+    error: string;
 }
-export default function CreateRoomModal({ friends, onClose, onConfirm }: CreateRoomModal) {
+export default function CreateRoomModal({ friends, onClose, onConfirm, isCreating, error }: CreateRoomModal) {
     const dialogRef = useRef<HTMLDialogElement>(null)
     const [name, setName] = useState("");
     const [avatar, setAvatar] = useState<File | null>(null);
@@ -116,9 +118,7 @@ export default function CreateRoomModal({ friends, onClose, onConfirm }: CreateR
                                     checked={memberNames.includes(friend.name)}
                                     onChange={() => toggleMember(friend.name)}
                                 />
-
                                 <img src={friend.image} alt="" />
-
                                 <span>{friend.name}</span>
                             </label>
                         ))}
@@ -127,13 +127,13 @@ export default function CreateRoomModal({ friends, onClose, onConfirm }: CreateR
                             <p>Không tìm thấy người phù hợp.</p>
                         )}
                     </div>
-
+                    {error && <p role="alert" className="create-room-error">{error}</p>}
                     <footer>
-                        <button type="button" onClick={onClose}>
+                        <button type="button" onClick={onClose} disabled={isCreating}>
                             Hủy
                         </button>
                         <button type="submit" disabled={!name.trim()}>
-                            Tạo nhóm
+                            {isCreating ? "Đang tạo" : "Tạo nhóm"}
                         </button>
                     </footer>
                 </form>
