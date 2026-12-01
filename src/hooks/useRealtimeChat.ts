@@ -54,6 +54,7 @@ export function useRealtimeChat(conversation: ConversationData[], authUser: stri
                         .toLocaleTimeString('vi-VN',timeFormat)
                         : new Date().toLocaleTimeString('vi-VN',timeFormat),
                 isMine: false,
+                senderName: chat.name,
                 type: 'text',
             }
             const conversationId = conversation?.id ?? getConversationId(partner, false);

@@ -6,6 +6,7 @@ export type MessageData = {
     isMine: boolean
     type: MessageType
     fileName?: string
+    senderName?: string
 }
 
 export type ChatKind = 'personal' | 'group'

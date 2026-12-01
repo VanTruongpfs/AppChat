@@ -38,6 +38,7 @@ export function useChatMessages(
                             text: decodeEmoji(m.mes),
                             time: m.createAt ? new Date(m.createAt.replace(" ", "T")).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "",
                             isMine: m.name === authUser,
+                            senderName: m.name,
                             type: "text" as const,
                         }))
                         .sort((a, b) => a.id - b.id)
@@ -103,6 +104,7 @@ export function useChatMessages(
                     text: decodeEmoji(m.mes),
                     time: m.createAt ? new Date(m.createAt.replace(" ", "T")).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "",
                     isMine: m.name === authUser,
+                    senderName: m.name,
                     type: "text" as const,
                 }))
                 .sort((a, b) => a.id - b.id)
