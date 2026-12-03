@@ -6,7 +6,7 @@
   overflow-y: auto;
   background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
   color: var(--color-text);
-  color-scheme: light;
+  color-scheme: inherit;
   font-family: var(--font-family-body);
   font-size: 18px;
   line-height: 1.25;
