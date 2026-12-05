@@ -7,7 +7,7 @@ import type { IncomingChat, MessageData } from '../components/chat/types'
 import { addConversationIfMissing } from '../components/conversations/conversationSlice'
 import { getConversationId } from '../utils/conversationId'
 import avatar from '../assets/Screenshot 2026-10-30 121448.png'
-import {decodeEmoji} from "../utils/emojiCode.ts";
+import { parseMessageContent } from "../utils/messageMedia.ts";
 export function useRealtimeChat(conversation: ConversationData[], authUser: string|null) {
     const dispatch = useAppDispatch();
     const conversationRef = useRef(conversation);
@@ -47,15 +47,17 @@ export function useRealtimeChat(conversation: ConversationData[], authUser: stri
             )
             if(!conversation && isGroup) return;
             const timeFormat = {hour: '2-digit', minute: '2-digit'} as const;
+            const parsed = parseMessageContent(chat.mes);
             const message:MessageData = {
                 id: chat.id ?? Date.now(),
-                text: decodeEmoji(chat.mes),
+                text: parsed.text,
                 time: chat.createAt ? new Date(chat.createAt.replace(' ','T'))
                         .toLocaleTimeString('vi-VN',timeFormat)
                         : new Date().toLocaleTimeString('vi-VN',timeFormat),
                 isMine: false,
                 senderName: chat.name,
-                type: 'text',
+                type: parsed.type,
+                ...(parsed.type === 'image' ? { imageUrl: parsed.imageUrl } : {}),
             }
             const conversationId = conversation?.id ?? getConversationId(partner, false);
             if(!conversation){
@@ -63,7 +65,7 @@ export function useRealtimeChat(conversation: ConversationData[], authUser: stri
                     id: conversationId,
                     name: partner,
                     image: avatar,
-                    lastMessage: message.text,
+                    lastMessage: parsed.type === 'image' ? (parsed.text || '[Hình ảnh]') : parsed.text,
                     time: message.time,
                     unreadCount: 1,
                     isPriority: false,
