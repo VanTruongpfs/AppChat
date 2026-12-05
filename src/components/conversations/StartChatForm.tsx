@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAppDispatch, useAppSelector } from '../../app/hook'
 import { checkUserExist } from '../../services/userService'
 import { getConversationId } from '../../utils/conversationId'
@@ -11,6 +11,13 @@ export default function StartChatForm({ onClose }: { onClose: () => void }) {
     const [username, setUsername] = useState('')
     const [error, setError] = useState('')
     const [checking, setChecking] = useState(false)
+    const dialogRef = useRef<HTMLDialogElement>(null)
+    useEffect(() => {
+        const dialog = dialogRef.current
+        if (!dialog) return
+        dialog.showModal()
+        return () => dialog.close()
+    }, [])
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -48,23 +55,39 @@ export default function StartChatForm({ onClose }: { onClose: () => void }) {
         }
     }
     return (
-        <form onSubmit={handleSubmit}>
-            <label htmlFor="start-chat-username">Username người nhận</label>
-            <input
-            id="start-chat-username"
-            className="search-conversation"
-            value={username}
-            onChange={event => setUsername(event.target.value)}
-            disabled={checking}
-            required
-            />
-        {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={checking || !username.trim()}>
-        {checking ? "Đang kiểm tra…" : "Mở hội thoại"}
-            </button>
-            <button type="button" onClick={onClose} disabled={checking}>
-            Hủy
-            </button>
-        </form>
-)
+        <dialog
+            ref={dialogRef}
+            className="create-room-modal"
+            aria-labelledby="start-chat-title"
+            onCancel={event => {
+                event.preventDefault()
+                if (!checking) onClose()
+            }}
+        >
+            <form className="create-room-form" onSubmit={handleSubmit}>
+                <h2 id="start-chat-title">Nhắn tin mới</h2>
+                <label>
+                    Username người nhận
+                    <input
+                        type="text"
+                        value={username}
+                        onChange={event => setUsername(event.target.value)}
+                        placeholder="Nhập username"
+                        disabled={checking}
+                        autoFocus
+                        required
+                    />
+                </label>
+                {error && <p role="alert">{error}</p>}
+                <footer>
+                    <button type="button" onClick={onClose} disabled={checking}>
+                        Hủy
+                    </button>
+                    <button type="submit" disabled={checking || !username.trim()}>
+                        {checking ? 'Đang kiểm tra…' : 'Mở hội thoại'}
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+    )
 }
