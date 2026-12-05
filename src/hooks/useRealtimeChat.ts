@@ -56,6 +56,7 @@ export function useRealtimeChat(conversation: ConversationData[], authUser: stri
                 isMine: false,
                 senderName: chat.name,
                 type: 'text',
+                isLocal: chat.id === undefined,
             }
             const conversationId = conversation?.id ?? getConversationId(partner, false);
             if(!conversation){

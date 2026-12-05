@@ -2,7 +2,9 @@ import type { ConversationData } from '../conversations/Conversation'
 import ChatHeader from './ChatHeader'
 import MessageList from './MessageList'
 import MessageInput from './MessageInput'
+import PinnedBar from './PinnedBar'
 import type { MessageData } from './types'
+import { MAX_PINNED } from '../../utils/pinStorage'
 type ChatPanelProps = {
     conversation: ConversationData | null
     messages: MessageData[]
@@ -13,6 +15,8 @@ type ChatPanelProps = {
     error?: string
     isOnline: boolean | null
     isCheckingOnline: boolean
+    pinnedMessages: MessageData[]
+    onTogglePin: (message: MessageData) => void
 }
 export default function ChatPanel({
                                       conversation,
@@ -24,6 +28,8 @@ export default function ChatPanel({
                                       error,
                                       isOnline,
                                       isCheckingOnline,
+                                      pinnedMessages,
+                                      onTogglePin,
                                   }: ChatPanelProps) {
     if (!conversation) {
         return (
@@ -36,6 +42,13 @@ export default function ChatPanel({
             </div>
         )
     }
+    const pinnedIds = new Set(pinnedMessages.map(message => message.id))
+    const canPinMore = pinnedMessages.length < MAX_PINNED
+    const handleSelectPinned = (message: MessageData) => {
+        document
+            .getElementById(`message-${message.id}`)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
     return (
         <div className="chat-panel__content">
             {error && (
@@ -46,6 +59,12 @@ export default function ChatPanel({
                 isOnline={isOnline}
                 isCheckingOnline={isCheckingOnline}
             />
+            <PinnedBar
+                key={conversation.id}
+                pinnedMessages={pinnedMessages}
+                onSelect={handleSelectPinned}
+                onUnpin={onTogglePin}
+            />
             <MessageList
                 messages={messages}
                 avatar={conversation.image}
@@ -53,6 +72,9 @@ export default function ChatPanel({
                 onLoadMore={onLoadMore}
                 isLoadingMore={isLoadingMore}
                 hasMore={hasMore}
+                pinnedIds={pinnedIds}
+                canPinMore={canPinMore}
+                onTogglePin={onTogglePin}
             />
             <MessageInput onSend={onSendMessage} />
         </div>
