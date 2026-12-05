@@ -103,6 +103,7 @@ export function useChatMessages(
                 time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
                 isMine: true,
                 type: 'text',
+                isLocal: true,
             }
             dispatch(appendMessages({ conversationId, messages: [newMessage] }))
         }catch (error) {
@@ -144,11 +145,11 @@ export function useChatMessages(
     const handleTogglePin = (message: MessageData) => {
         if (!selectedConversation || !authUser) return
         const conversationId = selectedConversation.id
-        const current = pinnedByConversation[conversationId] ?? []
-        const exists = current.some(m => m.id === message.id)
+        const exists = currentPinned.some(m => m.id === message.id)
+        if (!exists && message.isLocal) return
         const next = exists
-            ? current.filter(m => m.id !== message.id)
-            : [message, ...current]
+            ? currentPinned.filter(m => m.id !== message.id)
+            : [message, ...currentPinned]
         dispatch(setPinnedMessages({ conversationId, messages: next }))
         savePinned(authUser, conversationId, next)
     }

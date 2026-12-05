@@ -3,15 +3,20 @@ type MessageItemProps = {
     message: MessageData
     avatar: string
     senderName: string
+    isPinned?: boolean
+    onTogglePin?: (message: MessageData) => void
 }
 export default function MessageItem({
                                         message,
                                         avatar,
-                                        senderName
+                                        senderName,
+                                        isPinned = false,
+                                        onTogglePin
                                     }: MessageItemProps) {
     const  displayName = message.senderName ?? senderName;
+    const canPin = Boolean(onTogglePin) && (isPinned || !message.isLocal)
     return (
-        <div className={`message-row ${
+        <div id={`message-${message.id}`} className={`message-row ${
             message.isMine
                 ? 'message-row--mine'
                 : 'message-row--other'
@@ -56,6 +61,17 @@ export default function MessageItem({
                     {message.time}
                 </span>
             </div>
+            {canPin && (
+                <button
+                    type="button"
+                    className={`message-row__pin ${isPinned ? 'is-pinned' : ''}`}
+                    title={isPinned ? 'Bỏ ghim' : 'Ghim tin nhắn'}
+                    aria-label={isPinned ? 'Bỏ ghim' : 'Ghim tin nhắn'}
+                    onClick={() => onTogglePin?.(message)}
+                >
+                    <i className={`bi ${isPinned ? 'bi-pin-fill' : 'bi-pin'}`} />
+                </button>
+            )}
         </div>
     )
 }

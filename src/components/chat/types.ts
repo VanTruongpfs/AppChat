@@ -7,6 +7,7 @@ export type MessageData = {
     type: MessageType
     fileName?: string
     senderName?: string
+    isLocal?: boolean
 }
 
 export type ChatKind = 'personal' | 'group'

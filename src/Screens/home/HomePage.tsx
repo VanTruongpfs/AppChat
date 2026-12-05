@@ -37,6 +37,8 @@ export default function HomePage() {
         currentMembers,
         handleSendMessage,
         handleLoadMore,
+        currentPinned,
+        handleTogglePin,
     } = useChatMessages(selectedConversation, authUser)
     const { handleLogout, isLoggingOut } = useLogout()
     const { onlineStatus, isCheckingOnline } = useUserOnlineStatus(selectedConversation)
@@ -69,6 +71,8 @@ export default function HomePage() {
                         error={currentError}
                         isOnline={onlineStatus}
                         isCheckingOnline={isCheckingOnline}
+                        pinnedMessages={currentPinned}
+                        onTogglePin={handleTogglePin}
                     />
                 </section>
                 <section className="details-panel">
