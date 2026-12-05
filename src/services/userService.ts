@@ -72,7 +72,7 @@ export async function checkUserExist(user: string): Promise<boolean> {
             const request ={
                 action: "onchat",
                 data: {
-                    event: "CHAT_CHECK_USER_EXIST",
+                    event: "CHECK_USER_EXIST",
                     data: { user: username },
                 },
             }
