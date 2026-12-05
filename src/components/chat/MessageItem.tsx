@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { getOptimizedImageUrl } from '../../utils/messageMedia'
 import type { MessageData } from './types'
 import { MAX_PINNED } from '../../utils/pinStorage'
 type MessageItemProps = {
@@ -16,7 +18,9 @@ export default function MessageItem({
                                         canPinMore = true,
                                         onTogglePin
                                     }: MessageItemProps) {
-    const  displayName = message.senderName ?? senderName;
+    const [imageError, setImageError] = useState(false)
+    const displayName = message.senderName ?? senderName;
+    const isImageMessage = message.type === 'image' && Boolean(message.imageUrl) && !imageError
     const canPin = Boolean(onTogglePin) && (isPinned || !message.isLocal)
     const isPinDisabled = !isPinned && !canPinMore
     const pinTitle = isPinned
@@ -48,13 +52,36 @@ export default function MessageItem({
                     message.isMine
                         ? 'message-bubble--mine'
                         : 'message-bubble--other'
-                }`}>
+                } ${isImageMessage ? 'message-bubble--image' : ''}`}>
                     {message.type === 'image' ? (
-
-                        <div className="message-image-placeholder">
-                            <i className="bi bi-image" />
-                            <span>{message.text || 'Hình ảnh'}</span>
-                        </div>
+                        message.imageUrl && !imageError ? (
+                            <div className="message-image-wrap">
+                                <a
+                                    href={message.imageUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="message-image-link"
+                                    title="Xem ảnh gốc"
+                                >
+                                    <img
+                                        key={message.imageUrl}
+                                        className="message-image"
+                                        src={getOptimizedImageUrl(message.imageUrl)}
+                                        alt={message.text || 'Hình ảnh'}
+                                        loading="lazy"
+                                        onError={() => setImageError(true)}
+                                    />
+                                </a>
+                                {message.text && (
+                                    <p className="message-image-caption">{message.text}</p>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="message-image-placeholder">
+                                <i className="bi bi-image" />
+                                <span>{imageError ? 'Không tải được ảnh' : (message.text || 'Hình ảnh')}</span>
+                            </div>
+                        )
                     ) : message.type === 'file' ? (
 
                         <div className="message-file-placeholder">
