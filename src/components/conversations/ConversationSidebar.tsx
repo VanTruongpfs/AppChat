@@ -1,5 +1,6 @@
 import HeaderConversationList from '../header/HeaderConversationList'
 import ConversationList from './ConversationList'
+import { useTheme } from '../../hooks/useTheme'
 import type { ConversationData } from './Conversation'
 
 type ConversationSidebarProps = {
@@ -24,7 +25,9 @@ export default function ConversationSidebar({
     onSelect,
     onCreateRoom,
     onLogout,
+
 }: ConversationSidebarProps) {
+    const { theme, toggleTheme } = useTheme()
     return (
         <section className="conversation-sidebar">
             <HeaderConversationList
@@ -59,6 +62,16 @@ export default function ConversationSidebar({
                         {currentUser ?? 'Người dùng'}
                     </span>
                 </div>
+                <div className="sidebar-footer-actions">
+                    <button
+                        type="button"
+                        className="sidebar-theme-btn"
+                        onClick={toggleTheme}
+                        aria-label="Chuyển chế độ giao diện"
+                        title={theme === 'light' ? 'Bật giao diện tối' : 'Bật giao diện sáng'}
+                    >
+                        <i className={`bi ${theme === 'light' ? 'bi-moon-stars' : 'bi-sun'}`} />
+                    </button>
                 <button
                     type="button"
                     className="sidebar-logout-btn"
@@ -70,6 +83,7 @@ export default function ConversationSidebar({
                     <i className="bi bi-box-arrow-right" aria-hidden="true" />
                     <span>{isLoggingOut ? 'Đang thoát...' : 'Đăng xuất'}</span>
                 </button>
+                </div>
             </footer>
         </section>
     )

@@ -8,6 +8,9 @@ type MessageListProps = {
     onLoadMore?: () => void
     isLoadingMore?: boolean
     hasMore?: boolean
+    pinnedIds?: Set<number>
+    canPinMore?: boolean
+    onTogglePin?: (message: MessageData) => void
 }
 export default function MessageList({
     messages,
@@ -16,6 +19,9 @@ export default function MessageList({
     onLoadMore,
     isLoadingMore,
     hasMore,
+    pinnedIds,
+    canPinMore = true,
+    onTogglePin,
 }: MessageListProps) {
     const bottomRef = useRef<HTMLDivElement>(null)
     const topRef = useRef<HTMLDivElement>(null)
@@ -84,6 +90,9 @@ export default function MessageList({
                     message={message}
                     avatar={avatar}
                     senderName={senderName}
+                    isPinned={pinnedIds?.has(message.id) ?? false}
+                    canPinMore={canPinMore}
+                    onTogglePin={onTogglePin}
                 />
             ))}
             <div ref={bottomRef} />

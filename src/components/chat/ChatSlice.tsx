@@ -8,6 +8,7 @@ interface ChatState {
     loadingByConversation: Record<string, boolean>;
     errorByConversation: Record<string, string>;
     membersByConversation: Record<string, RoomMember[]>;
+    pinnedByConversation: Record<string, MessageData[]>;
 }
 
 const initialState: ChatState = {
@@ -17,6 +18,7 @@ const initialState: ChatState = {
     loadingByConversation: {},
     errorByConversation: {},
     membersByConversation: {},
+    pinnedByConversation: {}
 };
 
 export const chatSlice = createSlice({
@@ -50,6 +52,9 @@ export const chatSlice = createSlice({
         setMembers(state, action: PayloadAction<{ conversationId: string; members: RoomMember[] }>) {
             state.membersByConversation[action.payload.conversationId] = action.payload.members;
         },
+        setPinnedMessages(state, action: PayloadAction<{ conversationId: string; messages: MessageData[] }>) {
+            state.pinnedByConversation[action.payload.conversationId] = action.payload.messages;
+        },
         clearConversation(state, action: PayloadAction<string>) {
             const id = action.payload;
             delete state.messagesByConversation[id];
@@ -58,6 +63,7 @@ export const chatSlice = createSlice({
             delete state.loadingByConversation[id];
             delete state.errorByConversation[id];
             delete state.membersByConversation[id];
+            delete state.pinnedByConversation[id];
         },
         clearAllChat(state) {
             state.messagesByConversation = {};
@@ -66,6 +72,7 @@ export const chatSlice = createSlice({
             state.loadingByConversation = {};
             state.errorByConversation = {};
             state.membersByConversation = {};
+            state.pinnedByConversation = {};
         },
         appendMessages(state, action: PayloadAction<{ conversationId: string; messages: MessageData[] }>) {
             const { conversationId, messages } = action.payload;
@@ -88,6 +95,7 @@ export const {
     appendMessages,
     clearConversation,
     clearAllChat,
+    setPinnedMessages,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

@@ -8,6 +8,7 @@ export type MessageData = {
     imageUrl?: string
     fileName?: string
     senderName?: string
+    isLocal?: boolean
 }
 
 export type ChatKind = 'personal' | 'group'

@@ -1,21 +1,35 @@
 import { useState } from 'react'
 import { getOptimizedImageUrl } from '../../utils/messageMedia'
 import type { MessageData } from './types'
+import { MAX_PINNED } from '../../utils/pinStorage'
 type MessageItemProps = {
     message: MessageData
     avatar: string
     senderName: string
+    isPinned?: boolean
+    canPinMore?: boolean
+    onTogglePin?: (message: MessageData) => void
 }
 export default function MessageItem({
                                         message,
                                         avatar,
-                                        senderName
+                                        senderName,
+                                        isPinned = false,
+                                        canPinMore = true,
+                                        onTogglePin
                                     }: MessageItemProps) {
     const [imageError, setImageError] = useState(false)
     const displayName = message.senderName ?? senderName;
     const isImageMessage = message.type === 'image' && Boolean(message.imageUrl) && !imageError
+    const canPin = Boolean(onTogglePin) && (isPinned || !message.isLocal)
+    const isPinDisabled = !isPinned && !canPinMore
+    const pinTitle = isPinned
+        ? 'Bỏ ghim'
+        : isPinDisabled
+            ? `Đã đủ ${MAX_PINNED} tin ghim, hãy bỏ ghim 1 tin trước`
+            : 'Ghim tin nhắn'
     return (
-        <div className={`message-row ${
+        <div id={`message-${message.id}`} className={`message-row ${
             message.isMine
                 ? 'message-row--mine'
                 : 'message-row--other'
@@ -83,6 +97,18 @@ export default function MessageItem({
                     {message.time}
                 </span>
             </div>
+            {canPin && (
+                <button
+                    type="button"
+                    className={`message-row__pin ${isPinned ? 'is-pinned' : ''}`}
+                    title={pinTitle}
+                    aria-label={pinTitle}
+                    disabled={isPinDisabled}
+                    onClick={() => onTogglePin?.(message)}
+                >
+                    <i className={`bi ${isPinned ? 'bi-pin-fill' : 'bi-pin'}`} />
+                </button>
+            )}
         </div>
     )
 }

@@ -58,6 +58,7 @@ export function useRealtimeChat(conversation: ConversationData[], authUser: stri
                 senderName: chat.name,
                 type: parsed.type,
                 ...(parsed.type === 'image' ? { imageUrl: parsed.imageUrl } : {}),
+                isLocal: chat.id === undefined,
             }
             const conversationId = conversation?.id ?? getConversationId(partner, false);
             if(!conversation){
