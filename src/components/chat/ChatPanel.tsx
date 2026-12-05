@@ -7,6 +7,8 @@ type ChatPanelProps = {
     conversation: ConversationData | null
     messages: MessageData[]
     onSendMessage: (text: string) => void
+    onSendImage: (file: File) => void
+    isUploadingImage?: boolean
     onLoadMore?: () => void
     isLoadingMore?: boolean
     hasMore?: boolean
@@ -18,6 +20,8 @@ export default function ChatPanel({
                                       conversation,
                                       messages,
                                       onSendMessage,
+                                      onSendImage,
+                                      isUploadingImage,
                                       onLoadMore,
                                       isLoadingMore,
                                       hasMore,
@@ -54,7 +58,11 @@ export default function ChatPanel({
                 isLoadingMore={isLoadingMore}
                 hasMore={hasMore}
             />
-            <MessageInput onSend={onSendMessage} />
+            <MessageInput
+                onSend={onSendMessage}
+                onSendImage={onSendImage}
+                isUploadingImage={isUploadingImage}
+            />
         </div>
     )
 }

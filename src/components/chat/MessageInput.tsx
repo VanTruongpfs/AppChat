@@ -1,12 +1,26 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import {
+    useEffect,
+    useRef,
+    useState,
+    type ChangeEvent,
+    type ClipboardEvent,
+    type KeyboardEvent,
+} from 'react'
 import EmojiPicker, { EmojiStyle, type EmojiClickData } from 'emoji-picker-react'
 type MessageInputProps = {
     onSend: (text: string) => void
+    onSendImage: (file: File) => void
+    isUploadingImage?: boolean
 }
-export default function MessageInput({ onSend }: MessageInputProps) {
+export default function MessageInput({
+    onSend,
+    onSendImage,
+    isUploadingImage = false,
+}: MessageInputProps) {
     const [value, setValue] = useState('')
     const [showEmoji, setShowEmoji] = useState(false)
     const inputRef = useRef<HTMLInputElement>(null)
+    const fileInputRef = useRef<HTMLInputElement>(null)
     const emojiRef = useRef<HTMLDivElement>(null)
     const sendMessage = () => {
         const text = value.trim()
@@ -22,6 +36,27 @@ export default function MessageInput({ onSend }: MessageInputProps) {
         if (event.key === 'Enter') {
             event.preventDefault()
             sendMessage()
+        }
+    }
+    const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0]
+        event.target.value = ''
+        if (!file || isUploadingImage) return
+        onSendImage(file)
+    }
+    const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
+        if (isUploadingImage) return
+        const items = event.clipboardData?.items
+        if (!items) return
+        for (const item of items) {
+            if (item.type.startsWith('image/')) {
+                const file = item.getAsFile()
+                if (file) {
+                    event.preventDefault()
+                    onSendImage(file)
+                    break
+                }
+            }
         }
     }
     const insertEmoji = (emoiji: string) => {
@@ -82,14 +117,25 @@ export default function MessageInput({ onSend }: MessageInputProps) {
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
                     onKeyDown={handleKeyDown}
+                    onPaste={handlePaste}
                     placeholder="Nhập tin nhắn..."
+                />
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    hidden
+                    onChange={handleFileChange}
                 />
                 <button
                     type="button"
                     className="message-input__tool"
-                    title="Đính kèm"
+                    title={isUploadingImage ? 'Đang tải ảnh lên...' : 'Gửi ảnh'}
+                    aria-label={isUploadingImage ? 'Đang tải ảnh lên...' : 'Gửi ảnh'}
+                    disabled={isUploadingImage}
+                    onClick={() => fileInputRef.current?.click()}
                 >
-                    <i className="bi bi-paperclip" />
+                    <i className={`bi ${isUploadingImage ? 'bi-hourglass-split' : 'bi-image'}`} />
                 </button>
                 <button
                     type="button"
@@ -102,7 +148,9 @@ export default function MessageInput({ onSend }: MessageInputProps) {
                 </button>
             </div>
             <span className="message-input__hint">
-                Nhấn Enter để gửi tin nhắn
+                {isUploadingImage
+                    ? 'Đang tải ảnh lên...'
+                    : 'Nhấn Enter để gửi tin nhắn hoặc dán ảnh trực tiếp'}
             </span>
         </div>
     )

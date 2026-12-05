@@ -35,7 +35,9 @@ export default function HomePage() {
         currentLoading,
         currentHasMore,
         currentMembers,
+        isUploadingImage,
         handleSendMessage,
+        handleSendImage,
         handleLoadMore,
     } = useChatMessages(selectedConversation, authUser)
     const { handleLogout, isLoggingOut } = useLogout()
@@ -63,6 +65,8 @@ export default function HomePage() {
                         conversation={selectedConversation}
                         messages={currentMessages}
                         onSendMessage={handleSendMessage}
+                        onSendImage={handleSendImage}
+                        isUploadingImage={isUploadingImage}
                         onLoadMore={handleLoadMore}
                         isLoadingMore={currentLoading}
                         hasMore={currentHasMore}
