@@ -16,7 +16,7 @@ import {
 import { getChatMessages } from '../services/chatService'
 import { sendChatMessage } from '../services/sendChatService'
 import {decodeEmoji} from '../utils/emojiCode'
-import {loadPinned, savePinned} from "../utils/pinStorage.ts";
+import {loadPinned, savePinned, MAX_PINNED} from "../utils/pinStorage.ts";
 export function useChatMessages(
     selectedConversation: ConversationData | null,
     authUser: string | null
@@ -146,7 +146,7 @@ export function useChatMessages(
         if (!selectedConversation || !authUser) return
         const conversationId = selectedConversation.id
         const exists = currentPinned.some(m => m.id === message.id)
-        if (!exists && message.isLocal) return
+        if (!exists && (message.isLocal || currentPinned.length >= MAX_PINNED)) return
         const next = exists
             ? currentPinned.filter(m => m.id !== message.id)
             : [message, ...currentPinned]

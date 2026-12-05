@@ -4,6 +4,7 @@ import MessageList from './MessageList'
 import MessageInput from './MessageInput'
 import PinnedBar from './PinnedBar'
 import type { MessageData } from './types'
+import { MAX_PINNED } from '../../utils/pinStorage'
 type ChatPanelProps = {
     conversation: ConversationData | null
     messages: MessageData[]
@@ -42,6 +43,7 @@ export default function ChatPanel({
         )
     }
     const pinnedIds = new Set(pinnedMessages.map(message => message.id))
+    const canPinMore = pinnedMessages.length < MAX_PINNED
     const handleSelectPinned = (message: MessageData) => {
         document
             .getElementById(`message-${message.id}`)
@@ -71,6 +73,7 @@ export default function ChatPanel({
                 isLoadingMore={isLoadingMore}
                 hasMore={hasMore}
                 pinnedIds={pinnedIds}
+                canPinMore={canPinMore}
                 onTogglePin={onTogglePin}
             />
             <MessageInput onSend={onSendMessage} />

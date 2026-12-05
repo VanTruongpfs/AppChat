@@ -625,6 +625,12 @@
   .message-row__pin.is-pinned {
     color: var(--color-primary);
   }
+  .message-row .message-row__pin:disabled {
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
   .message-bubble {
     max-width: 100%;
     padding: 10px 14px;

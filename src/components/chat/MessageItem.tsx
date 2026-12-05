@@ -1,9 +1,11 @@
 import type { MessageData } from './types'
+import { MAX_PINNED } from '../../utils/pinStorage'
 type MessageItemProps = {
     message: MessageData
     avatar: string
     senderName: string
     isPinned?: boolean
+    canPinMore?: boolean
     onTogglePin?: (message: MessageData) => void
 }
 export default function MessageItem({
@@ -11,10 +13,17 @@ export default function MessageItem({
                                         avatar,
                                         senderName,
                                         isPinned = false,
+                                        canPinMore = true,
                                         onTogglePin
                                     }: MessageItemProps) {
     const  displayName = message.senderName ?? senderName;
     const canPin = Boolean(onTogglePin) && (isPinned || !message.isLocal)
+    const isPinDisabled = !isPinned && !canPinMore
+    const pinTitle = isPinned
+        ? 'Bỏ ghim'
+        : isPinDisabled
+            ? `Đã đủ ${MAX_PINNED} tin ghim, hãy bỏ ghim 1 tin trước`
+            : 'Ghim tin nhắn'
     return (
         <div id={`message-${message.id}`} className={`message-row ${
             message.isMine
@@ -65,8 +74,9 @@ export default function MessageItem({
                 <button
                     type="button"
                     className={`message-row__pin ${isPinned ? 'is-pinned' : ''}`}
-                    title={isPinned ? 'Bỏ ghim' : 'Ghim tin nhắn'}
-                    aria-label={isPinned ? 'Bỏ ghim' : 'Ghim tin nhắn'}
+                    title={pinTitle}
+                    aria-label={pinTitle}
+                    disabled={isPinDisabled}
                     onClick={() => onTogglePin?.(message)}
                 >
                     <i className={`bi ${isPinned ? 'bi-pin-fill' : 'bi-pin'}`} />
