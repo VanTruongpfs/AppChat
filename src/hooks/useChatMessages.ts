@@ -10,12 +10,13 @@ import {
     setPage,
     appendMessages,
     prependMessages,
-    setMembers
+    setMembers,
+    setPinnedMessages
 } from '../components/chat/ChatSlice'
 import { getChatMessages } from '../services/chatService'
 import { sendChatMessage } from '../services/sendChatService'
 import {decodeEmoji} from '../utils/emojiCode'
-
+import {loadPinned, savePinned, MAX_PINNED} from "../utils/pinStorage.ts";
 export function useChatMessages(
     selectedConversation: ConversationData | null,
     authUser: string | null
@@ -28,6 +29,7 @@ export function useChatMessages(
         membersByConversation,
         loadingByConversation,
         errorByConversation,
+        pinnedByConversation
     } = useAppSelector(state => state.chat)
     useEffect(() => {
         if (!selectedConversation) return
@@ -36,7 +38,9 @@ export function useChatMessages(
         dispatch(setError({ conversationId: id, error: "" }))
         dispatch(setLoading({ conversationId: id, loading: true }))
         dispatch(setPage({ conversationId: id, page: 1 }))
-
+        if (authUser) {
+            dispatch(setPinnedMessages({ conversationId: id, messages: loadPinned(authUser, id) }))
+        }
         async function loadHistory() {
             if (!selectedConversation) return
             try {
@@ -82,6 +86,7 @@ export function useChatMessages(
     const currentLoading = selectedConversation ? loadingByConversation[selectedConversation.id] : false
     const currentHasMore = selectedConversation ? hasMoreByConversation[selectedConversation.id] : false
     const currentMembers = selectedConversation ? membersByConversation[selectedConversation.id] ?? [] : []
+    const currentPinned = selectedConversation ? pinnedByConversation[selectedConversation.id] ?? [] : []
     const handleSendMessage = async (text: string) => {
         const conversation = selectedConversation;
         const content = text.trim();
@@ -98,6 +103,7 @@ export function useChatMessages(
                 time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
                 isMine: true,
                 type: 'text',
+                isLocal: true,
             }
             dispatch(appendMessages({ conversationId, messages: [newMessage] }))
         }catch (error) {
@@ -136,7 +142,17 @@ export function useChatMessages(
             dispatch(setError({ conversationId, error: err instanceof Error ? err.message : "Lỗi tải thêm tin nhắn." }))
         }
     }
-
+    const handleTogglePin = (message: MessageData) => {
+        if (!selectedConversation || !authUser) return
+        const conversationId = selectedConversation.id
+        const exists = currentPinned.some(m => m.id === message.id)
+        if (!exists && (message.isLocal || currentPinned.length >= MAX_PINNED)) return
+        const next = exists
+            ? currentPinned.filter(m => m.id !== message.id)
+            : [message, ...currentPinned]
+        dispatch(setPinnedMessages({ conversationId, messages: next }))
+        savePinned(authUser, conversationId, next)
+    }
     return {
         currentMessages,
         currentError,
@@ -145,5 +161,7 @@ export function useChatMessages(
         currentMembers,
         handleSendMessage,
         handleLoadMore,
+        currentPinned,
+        handleTogglePin,
     }
 }

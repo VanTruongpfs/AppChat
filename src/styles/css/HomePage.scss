@@ -450,6 +450,90 @@
       }
     }
   }
+  .pinned-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 6px 20px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  .pinned-bar__list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .pinned-bar__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+
+    > i {
+      flex-shrink: 0;
+      color: var(--color-primary);
+      font-size: 14px;
+    }
+  }
+  .pinned-bar__text {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 0;
+    overflow: hidden;
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+
+    strong {
+      font-weight: 600;
+    }
+
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+  .pinned-bar__unpin,
+  .pinned-bar__toggle {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+  .pinned-bar__unpin {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 16px;
+
+    &:hover {
+      background: var(--color-surface-muted);
+    }
+  }
+  .pinned-bar__toggle {
+    padding: 4px 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
   .message-list {
     display: flex;
     flex: 1;
@@ -510,6 +594,42 @@
   }
   .message-row--mine .message-row__time {
     text-align: right;
+  }
+  .message-row__pin {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0;
+    transition: 0.2s;
+
+    &:hover {
+      background: var(--color-surface-muted);
+      color: var(--color-primary);
+    }
+  }
+  .message-row:hover .message-row__pin,
+  .message-row__pin:focus-visible,
+  .message-row__pin.is-pinned {
+    opacity: 1;
+  }
+  .message-row__pin.is-pinned {
+    color: var(--color-primary);
+  }
+  .message-row .message-row__pin:disabled {
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    opacity: 0.4;
   }
   .message-bubble {
     max-width: 100%;
