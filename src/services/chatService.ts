@@ -64,7 +64,13 @@ export async function getUserList(): Promise<ChatUserItem[]> {
     });
 }
 
-export async function getChatMessages(name: string, page: number, isGroup: boolean): Promise<LoadMessagesResult> {
+let historyQueue: Promise<unknown> = Promise.resolve();
+export function getChatMessages(name: string, page: number, isGroup: boolean): Promise<LoadMessagesResult> {
+    const task = historyQueue.then(() => requestChatMessages(name, page, isGroup));
+    historyQueue = task.catch(() => undefined);
+    return task;
+}
+async function requestChatMessages(name: string, page: number, isGroup: boolean): Promise<LoadMessagesResult> {
     const ws = await connectChatSocket();
     const event = isGroup ? "GET_ROOM_CHAT_MES" : "GET_PEOPLE_CHAT_MES";
     return new Promise((resolve, reject) => {
@@ -129,9 +135,11 @@ export async function getChatMessages(name: string, page: number, isGroup: boole
                     hasMore: data.chatData.length === 50,
                 }
             } else {
+                cleanup();
                 reject(new Error("Dữ liệu không hợp lệ từ server."));
                 return;
             }
+            cleanup();
             resolve(result);
         }
         function handleClose() {
