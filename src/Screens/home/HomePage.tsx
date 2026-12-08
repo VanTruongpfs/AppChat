@@ -35,7 +35,9 @@ export default function HomePage() {
         currentLoading,
         currentHasMore,
         currentMembers,
+        isUploadingImage,
         handleSendMessage,
+        handleSendImage,
         handleLoadMore,
         currentPinned,
         handleTogglePin,
@@ -65,6 +67,8 @@ export default function HomePage() {
                         conversation={selectedConversation}
                         messages={currentMessages}
                         onSendMessage={handleSendMessage}
+                        onSendImage={handleSendImage}
+                        isUploadingImage={isUploadingImage}
                         onLoadMore={handleLoadMore}
                         isLoadingMore={currentLoading}
                         hasMore={currentHasMore}

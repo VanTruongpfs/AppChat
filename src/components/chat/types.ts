@@ -5,6 +5,7 @@ export type MessageData = {
     time: string
     isMine: boolean
     type: MessageType
+    imageUrl?: string
     fileName?: string
     senderName?: string
     isLocal?: boolean
