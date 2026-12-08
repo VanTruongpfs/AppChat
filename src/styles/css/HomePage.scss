@@ -534,6 +534,111 @@
     font-size: 11px;
     white-space: nowrap;
   }
+  .chat-header__actions button.is-active {
+    background: var(--color-surface-muted);
+    color: var(--color-primary);
+  }
+  .message-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 6px 20px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  .message-search__icon {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+  }
+  .message-search__input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    outline: none;
+    color: var(--color-text);
+    background: var(--color-background);
+    font: inherit;
+    font-size: 13px;
+
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    &:focus {
+      border-color: var(--color-primary);
+    }
+  }
+  .message-search__status {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .message-search__more {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-surface-muted);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+  .message-search__nav,
+  .message-search__close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover:not(:disabled) {
+      background: var(--color-surface-muted);
+      color: var(--color-primary);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.4;
+    }
+  }
+  .message-highlight {
+    padding: 0 1px;
+    border-radius: 3px;
+    background: #fde68a;
+    color: #1f2937;
+  }
+  .message-row--active-match .message-bubble {
+    outline: 2px solid #f59e0b;
+    outline-offset: 2px;
+  }
+  .message-row--active-match .message-highlight {
+    background: #f59e0b;
+  }
   .message-list {
     display: flex;
     flex: 1;
