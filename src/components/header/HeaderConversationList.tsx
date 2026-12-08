@@ -3,15 +3,27 @@ import StartChatForm from '../conversations/StartChatForm'
 import JoinRoomForm from '../conversations/JoinRoomForm'
 type HeaderConversationListProps = {
     onCreateRoom: () => void
+    searchKeyword: string
+    onSearchChange: (value: string) => void
 }
-export default function HeaderConversationList({onCreateRoom}:HeaderConversationListProps) {
+export default function HeaderConversationList({onCreateRoom, searchKeyword, onSearchChange}:HeaderConversationListProps) {
     const [showStartChat, setShowStartChat] = useState(false)
     const [showJoinRoom, setShowJoinRoom] = useState(false)
     return (
         <>
             <header className="conversation-list-header">
                 <div>
-                    <input type="text" placeholder="Tìm kiếm" className="search-conversation"/>
+                    <input
+                        type="text"
+                        placeholder="Tìm kiếm"
+                        className="search-conversation"
+                        aria-label="Tìm kiếm hội thoại"
+                        value={searchKeyword}
+                        onChange={(e) => onSearchChange(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Escape') onSearchChange('')
+                        }}
+                    />
                     <button
                         type="button"
                         className="add-friend"
