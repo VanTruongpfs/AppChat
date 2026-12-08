@@ -3,8 +3,10 @@ import ChatHeader from './ChatHeader'
 import MessageList from './MessageList'
 import MessageInput from './MessageInput'
 import PinnedBar from './PinnedBar'
+import MessageSearchBar from './MessageSearchBar'
 import type { MessageData } from './types'
 import { MAX_PINNED } from '../../utils/pinStorage'
+import { useMessageSearch } from '../../hooks/useMessageSearch'
 type ChatPanelProps = {
     conversation: ConversationData | null
     messages: MessageData[]
@@ -35,6 +37,7 @@ export default function ChatPanel({
                                       pinnedMessages,
                                       onTogglePin,
                                   }: ChatPanelProps) {
+    const search = useMessageSearch(messages, conversation?.id ?? null)
     if (!conversation) {
         return (
             <div className="chat-empty-state">
@@ -62,7 +65,23 @@ export default function ChatPanel({
                 conversation={conversation}
                 isOnline={isOnline}
                 isCheckingOnline={isCheckingOnline}
+                isSearchOpen={search.isOpen}
+                onToggleSearch={search.isOpen ? search.close : search.open}
             />
+            {search.isOpen && (
+                <MessageSearchBar
+                    keyword={search.keyword}
+                    matchCount={search.matchCount}
+                    activeIndex={search.activeIndex}
+                    hasMore={hasMore}
+                    isLoadingMore={isLoadingMore}
+                    onKeywordChange={search.changeKeyword}
+                    onOlder={search.goOlder}
+                    onNewer={search.goNewer}
+                    onLoadMore={onLoadMore}
+                    onClose={search.close}
+                />
+            )}
             <PinnedBar
                 key={conversation.id}
                 pinnedMessages={pinnedMessages}
