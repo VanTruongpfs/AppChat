@@ -1,6 +1,8 @@
+import { useMemo, useState } from 'react'
 import HeaderConversationList from '../header/HeaderConversationList'
 import ConversationList from './ConversationList'
 import { useTheme } from '../../hooks/useTheme'
+import { normalizeText } from '../../utils/normalizeText'
 import type { ConversationData } from './Conversation'
 
 type ConversationSidebarProps = {
@@ -28,10 +30,20 @@ export default function ConversationSidebar({
 
 }: ConversationSidebarProps) {
     const { theme, toggleTheme } = useTheme()
+    const [searchKeyword, setSearchKeyword] = useState('')
+    const filteredConversations = useMemo(() => {
+        const keyword = normalizeText(searchKeyword)
+        if (!keyword) return conversations
+        return conversations.filter(conversation =>
+            normalizeText(conversation.name).includes(keyword)
+        )
+    }, [conversations, searchKeyword])
     return (
         <section className="conversation-sidebar">
             <HeaderConversationList
                 onCreateRoom={onCreateRoom}
+                searchKeyword={searchKeyword}
+                onSearchChange={setSearchKeyword}
             />
             <div className="conversation-croll">
                 {isLoadingConversations && (
@@ -45,9 +57,12 @@ export default function ConversationSidebar({
                 {!isLoadingConversations && !conversationsError && conversations.length === 0 && (
                     <p>Chưa có cuộc trò chuyện nào.</p>
                 )}
+                {!isLoadingConversations && !conversationsError && conversations.length > 0 && filteredConversations.length === 0 && (
+                    <p>Không tìm thấy hội thoại nào khớp với "{searchKeyword}".</p>
+                )}
                 {!isLoadingConversations && !conversationsError && (
                     <ConversationList
-                        conversations={conversations}
+                        conversations={filteredConversations}
                         selectedId={selectedConversationId}
                         onSelect={onSelect}
                     />
