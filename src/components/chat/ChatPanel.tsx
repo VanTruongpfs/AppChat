@@ -98,6 +98,8 @@ export default function ChatPanel({
                 pinnedIds={pinnedIds}
                 canPinMore={canPinMore}
                 onTogglePin={onTogglePin}
+                searchKeyword={search.highlightKeyword}
+                activeMatchId={search.activeMatchId}
             />
             <MessageInput
                 onSend={onSendMessage}
