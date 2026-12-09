@@ -4,11 +4,15 @@ type ChatHeaderProps = {
     conversation: ConversationData
     isOnline: boolean | null
     isCheckingOnline: boolean
+    isSearchOpen: boolean
+    onToggleSearch: () => void
 }
 export default function ChatHeader({
                                        conversation,
                                        isOnline,
                                        isCheckingOnline,
+                                       isSearchOpen,
+                                       onToggleSearch,
                                    }: ChatHeaderProps) {
     const statusText = conversation.isGroup
         ? "Phòng chat nhóm"
@@ -47,7 +51,14 @@ export default function ChatHeader({
                 </div>
             </div>
             <div className="chat-header__actions">
-                <button type="button" title="Tìm kiếm">
+                <button
+                    type="button"
+                    title="Tìm tin nhắn"
+                    aria-label="Tìm tin nhắn"
+                    aria-pressed={isSearchOpen}
+                    className={isSearchOpen ? 'is-active' : ''}
+                    onClick={onToggleSearch}
+                >
                     <i className="bi bi-search" />
                 </button>
                 <button type="button" title="Gọi thoại">

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getOptimizedImageUrl } from '../../utils/messageMedia'
 import type { MessageData } from './types'
 import { MAX_PINNED } from '../../utils/pinStorage'
+import HighlightText from './HighlightText'
 type MessageItemProps = {
     message: MessageData
     avatar: string
@@ -9,6 +10,8 @@ type MessageItemProps = {
     isPinned?: boolean
     canPinMore?: boolean
     onTogglePin?: (message: MessageData) => void
+    searchKeyword?: string
+    isActiveMatch?: boolean
 }
 export default function MessageItem({
                                         message,
@@ -16,7 +19,9 @@ export default function MessageItem({
                                         senderName,
                                         isPinned = false,
                                         canPinMore = true,
-                                        onTogglePin
+                                        onTogglePin,
+                                        searchKeyword = '',
+                                        isActiveMatch = false
                                     }: MessageItemProps) {
     const [imageError, setImageError] = useState(false)
     const displayName = message.senderName ?? senderName;
@@ -33,7 +38,7 @@ export default function MessageItem({
             message.isMine
                 ? 'message-row--mine'
                 : 'message-row--other'
-        }`}>
+        } ${isActiveMatch ? 'message-row--active-match' : ''}`}>
             {/* Avatar đối phương */}
             {!message.isMine && (
                 <img
@@ -73,7 +78,9 @@ export default function MessageItem({
                                     />
                                 </a>
                                 {message.text && (
-                                    <p className="message-image-caption">{message.text}</p>
+                                    <p className="message-image-caption">
+                                        <HighlightText text={message.text} keyword={searchKeyword} />
+                                    </p>
                                 )}
                             </div>
                         ) : (
@@ -91,7 +98,11 @@ export default function MessageItem({
                             </span>
                         </div>
 
-                    ) : (<p>{message.text}</p>)}
+                    ) : (
+                        <p>
+                            <HighlightText text={message.text} keyword={searchKeyword} />
+                        </p>
+                    )}
                 </div>
                 <span className="message-row__time">
                     {message.time}
