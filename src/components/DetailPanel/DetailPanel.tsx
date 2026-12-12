@@ -1,24 +1,63 @@
 import type { ConversationData } from '../conversations/Conversation'
-import type { RoomMember } from '../chat/types'
-import { useEffect, useState } from 'react'
+import type { MessageData, RoomMember } from '../chat/types'
+import { useEffect, useMemo, useState } from 'react'
+import { getOptimizedImageUrl } from '../../utils/messageMedia'
 type DetailPanelProps = {
     conversation: ConversationData | null
     onLeaveRoom: () => void
     isLeavingRoom: boolean
     leaveRoomError: string
     members: RoomMember[]
+    messages: MessageData[]
 }
 const MEMBER_LIMIT = 5
+const MEDIA_LIMIT = 4
+
+function MediaThumbnail({ message }: { message: MessageData }) {
+    const [hasError, setHasError] = useState(false)
+    if (!message.imageUrl || hasError) {
+        return (
+            <div className="details-media" title="Không tải được ảnh">
+                <i className="bi bi-image" />
+            </div>
+        )
+    }
+    return (
+        <div className="details-media">
+            <img
+                src={getOptimizedImageUrl(message.imageUrl, 300)}
+                alt={message.text || 'Hình ảnh'}
+                loading="lazy"
+                onError={() => setHasError(true)}
+            />
+        </div>
+    )
+}
+
 const DetailPanel = ({ conversation ,
                          onLeaveRoom,
                          isLeavingRoom,
-                         leaveRoomError, members}: DetailPanelProps) => {
+                         leaveRoomError, members, messages}: DetailPanelProps) => {
     const [showAllMembers, setShowAllMembers] = useState(false)
+    const [showAllMedia, setShowAllMedia] = useState(false)
     useEffect(() => {
         setShowAllMembers(false)
+        setShowAllMedia(false)
     }, [conversation?.id])
 
+    const images = useMemo(() => {
+        const seen = new Set<string>()
+        const result: MessageData[] = []
+        for (const message of messages) {
+            if (message.type !== 'image' || !message.imageUrl || seen.has(message.imageUrl)) continue
+            seen.add(message.imageUrl)
+            result.push(message)
+        }
+        return result.sort((a, b) => b.id - a.id)
+    }, [messages])
+
     const visibleMembers = showAllMembers ? members : members.slice(0, MEMBER_LIMIT)
+    const visibleImages = showAllMedia ? images : images.slice(0, MEDIA_LIMIT)
     if (!conversation) {
 
         return (
@@ -107,16 +146,26 @@ const DetailPanel = ({ conversation ,
                     <span className="details-section-title">Ảnh/Video</span>
                     <i className="bi bi-chevron-right"></i>
                 </div>
-                <div className="details-media-grid">
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media details-media--video">
-                        <i className="bi bi-file-earmark-media-fill"></i>
-                    </div>
-                </div>
-                <button type="button" className="details-view-all">Xem tất cả</button>
+                {images.length === 0 ? (
+                    <p className="details-media-empty">Chưa có ảnh trong cuộc trò chuyện này.</p>
+                ) : (
+                    <>
+                        <div className="details-media-grid">
+                            {visibleImages.map(message => (
+                                <MediaThumbnail key={message.id} message={message} />
+                            ))}
+                        </div>
+                        {images.length > MEDIA_LIMIT && (
+                            <button
+                                type="button"
+                                className="details-view-all"
+                                onClick={() => setShowAllMedia(prev => !prev)}
+                            >
+                                {showAllMedia ? "Thu gọn" : `Xem tất cả (${images.length})`}
+                            </button>
+                        )}
+                    </>
+                )}
             </div>
             {conversation.isGroup && (
                 <div className="details-section">
