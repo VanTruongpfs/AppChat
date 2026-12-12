@@ -2,6 +2,7 @@ import type { ConversationData } from '../conversations/Conversation'
 import type { MessageData, RoomMember } from '../chat/types'
 import { useEffect, useMemo, useState } from 'react'
 import { getOptimizedImageUrl } from '../../utils/messageMedia'
+import MediaLightbox from './MediaLightbox'
 type DetailPanelProps = {
     conversation: ConversationData | null
     onLeaveRoom: () => void
@@ -13,24 +14,24 @@ type DetailPanelProps = {
 const MEMBER_LIMIT = 5
 const MEDIA_LIMIT = 4
 
-function MediaThumbnail({ message }: { message: MessageData }) {
+function MediaThumbnail({ message, onClick }: { message: MessageData; onClick: () => void }) {
     const [hasError, setHasError] = useState(false)
     if (!message.imageUrl || hasError) {
         return (
-            <div className="details-media" title="Không tải được ảnh">
+            <div className="details-media details-media--error" title="Không tải được ảnh">
                 <i className="bi bi-image" />
             </div>
         )
     }
     return (
-        <div className="details-media">
+        <button type="button" className="details-media" title="Xem ảnh" onClick={onClick}>
             <img
                 src={getOptimizedImageUrl(message.imageUrl, 300)}
                 alt={message.text || 'Hình ảnh'}
                 loading="lazy"
                 onError={() => setHasError(true)}
             />
-        </div>
+        </button>
     )
 }
 
@@ -40,9 +41,11 @@ const DetailPanel = ({ conversation ,
                          leaveRoomError, members, messages}: DetailPanelProps) => {
     const [showAllMembers, setShowAllMembers] = useState(false)
     const [showAllMedia, setShowAllMedia] = useState(false)
+    const [activeImageUrl, setActiveImageUrl] = useState<string | null>(null)
     useEffect(() => {
         setShowAllMembers(false)
         setShowAllMedia(false)
+        setActiveImageUrl(null)
     }, [conversation?.id])
 
     const images = useMemo(() => {
@@ -58,6 +61,9 @@ const DetailPanel = ({ conversation ,
 
     const visibleMembers = showAllMembers ? members : members.slice(0, MEMBER_LIMIT)
     const visibleImages = showAllMedia ? images : images.slice(0, MEDIA_LIMIT)
+    const activeImageIndex = activeImageUrl
+        ? images.findIndex(message => message.imageUrl === activeImageUrl)
+        : -1
     if (!conversation) {
 
         return (
@@ -152,7 +158,11 @@ const DetailPanel = ({ conversation ,
                     <>
                         <div className="details-media-grid">
                             {visibleImages.map(message => (
-                                <MediaThumbnail key={message.id} message={message} />
+                                <MediaThumbnail
+                                    key={message.id}
+                                    message={message}
+                                    onClick={() => setActiveImageUrl(message.imageUrl ?? null)}
+                                />
                             ))}
                         </div>
                         {images.length > MEDIA_LIMIT && (
@@ -181,6 +191,14 @@ const DetailPanel = ({ conversation ,
                         </p>
                     )}
                 </div>
+            )}
+            {activeImageIndex >= 0 && (
+                <MediaLightbox
+                    images={images}
+                    index={activeImageIndex}
+                    onClose={() => setActiveImageUrl(null)}
+                    onIndexChange={index => setActiveImageUrl(images[index]?.imageUrl ?? null)}
+                />
             )}
         </div>
     )
