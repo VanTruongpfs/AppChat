@@ -10,6 +10,7 @@ type MessageItemProps = {
     isPinned?: boolean
     canPinMore?: boolean
     onTogglePin?: (message: MessageData) => void
+    onImageClick?: (message: MessageData) => void
     searchKeyword?: string
     isActiveMatch?: boolean
 }
@@ -20,6 +21,7 @@ export default function MessageItem({
                                         isPinned = false,
                                         canPinMore = true,
                                         onTogglePin,
+                                        onImageClick,
                                         searchKeyword = '',
                                         isActiveMatch = false
                                     }: MessageItemProps) {
@@ -61,12 +63,11 @@ export default function MessageItem({
                     {message.type === 'image' ? (
                         message.imageUrl && !imageError ? (
                             <div className="message-image-wrap">
-                                <a
-                                    href={message.imageUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                <button
+                                    type="button"
                                     className="message-image-link"
-                                    title="Xem ảnh gốc"
+                                    title="Xem ảnh"
+                                    onClick={() => onImageClick?.(message)}
                                 >
                                     <img
                                         key={message.imageUrl}
@@ -76,7 +77,7 @@ export default function MessageItem({
                                         loading="lazy"
                                         onError={() => setImageError(true)}
                                     />
-                                </a>
+                                </button>
                                 {message.text && (
                                     <p className="message-image-caption">
                                         <HighlightText text={message.text} keyword={searchKeyword} />

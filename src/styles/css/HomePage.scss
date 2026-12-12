@@ -770,9 +770,18 @@
   }
   .message-image-link {
     display: block;
+    padding: 0;
+    border: none;
+    background: none;
     line-height: 0;
     border-radius: 10px;
     overflow: hidden;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
   }
   .message-image {
     display: block;

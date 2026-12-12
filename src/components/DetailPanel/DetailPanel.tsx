@@ -1,7 +1,7 @@
 import type { ConversationData } from '../conversations/Conversation'
 import type { MessageData, RoomMember } from '../chat/types'
 import { useEffect, useMemo, useState } from 'react'
-import { getOptimizedImageUrl } from '../../utils/messageMedia'
+import { collectImageMessages, getOptimizedImageUrl } from '../../utils/messageMedia'
 import MediaLightbox from './MediaLightbox'
 type DetailPanelProps = {
     conversation: ConversationData | null
@@ -48,16 +48,7 @@ const DetailPanel = ({ conversation ,
         setActiveImageUrl(null)
     }, [conversation?.id])
 
-    const images = useMemo(() => {
-        const seen = new Set<string>()
-        const result: MessageData[] = []
-        for (const message of messages) {
-            if (message.type !== 'image' || !message.imageUrl || seen.has(message.imageUrl)) continue
-            seen.add(message.imageUrl)
-            result.push(message)
-        }
-        return result.sort((a, b) => b.id - a.id)
-    }, [messages])
+    const images = useMemo(() => collectImageMessages(messages), [messages])
 
     const visibleMembers = showAllMembers ? members : members.slice(0, MEMBER_LIMIT)
     const visibleImages = showAllMedia ? images : images.slice(0, MEDIA_LIMIT)
