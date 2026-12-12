@@ -1,24 +1,60 @@
 import type { ConversationData } from '../conversations/Conversation'
-import type { RoomMember } from '../chat/types'
-import { useEffect, useState } from 'react'
+import type { MessageData, RoomMember } from '../chat/types'
+import { useEffect, useMemo, useState } from 'react'
+import { collectImageMessages, getOptimizedImageUrl } from '../../utils/messageMedia'
+import MediaLightbox from './MediaLightbox'
 type DetailPanelProps = {
     conversation: ConversationData | null
     onLeaveRoom: () => void
     isLeavingRoom: boolean
     leaveRoomError: string
     members: RoomMember[]
+    messages: MessageData[]
 }
 const MEMBER_LIMIT = 5
+const MEDIA_LIMIT = 4
+
+function MediaThumbnail({ message, onClick }: { message: MessageData; onClick: () => void }) {
+    const [hasError, setHasError] = useState(false)
+    if (!message.imageUrl || hasError) {
+        return (
+            <div className="details-media details-media--error" title="Không tải được ảnh">
+                <i className="bi bi-image" />
+            </div>
+        )
+    }
+    return (
+        <button type="button" className="details-media" title="Xem ảnh" onClick={onClick}>
+            <img
+                src={getOptimizedImageUrl(message.imageUrl, 300)}
+                alt={message.text || 'Hình ảnh'}
+                loading="lazy"
+                onError={() => setHasError(true)}
+            />
+        </button>
+    )
+}
+
 const DetailPanel = ({ conversation ,
                          onLeaveRoom,
                          isLeavingRoom,
-                         leaveRoomError, members}: DetailPanelProps) => {
+                         leaveRoomError, members, messages}: DetailPanelProps) => {
     const [showAllMembers, setShowAllMembers] = useState(false)
+    const [showAllMedia, setShowAllMedia] = useState(false)
+    const [activeImageUrl, setActiveImageUrl] = useState<string | null>(null)
     useEffect(() => {
         setShowAllMembers(false)
+        setShowAllMedia(false)
+        setActiveImageUrl(null)
     }, [conversation?.id])
 
+    const images = useMemo(() => collectImageMessages(messages), [messages])
+
     const visibleMembers = showAllMembers ? members : members.slice(0, MEMBER_LIMIT)
+    const visibleImages = showAllMedia ? images : images.slice(0, MEDIA_LIMIT)
+    const activeImageIndex = activeImageUrl
+        ? images.findIndex(message => message.imageUrl === activeImageUrl)
+        : -1
     if (!conversation) {
 
         return (
@@ -107,16 +143,30 @@ const DetailPanel = ({ conversation ,
                     <span className="details-section-title">Ảnh/Video</span>
                     <i className="bi bi-chevron-right"></i>
                 </div>
-                <div className="details-media-grid">
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media"><i className="bi bi-image"></i></div>
-                    <div className="details-media details-media--video">
-                        <i className="bi bi-file-earmark-media-fill"></i>
-                    </div>
-                </div>
-                <button type="button" className="details-view-all">Xem tất cả</button>
+                {images.length === 0 ? (
+                    <p className="details-media-empty">Chưa có ảnh trong cuộc trò chuyện này.</p>
+                ) : (
+                    <>
+                        <div className="details-media-grid">
+                            {visibleImages.map(message => (
+                                <MediaThumbnail
+                                    key={message.id}
+                                    message={message}
+                                    onClick={() => setActiveImageUrl(message.imageUrl ?? null)}
+                                />
+                            ))}
+                        </div>
+                        {images.length > MEDIA_LIMIT && (
+                            <button
+                                type="button"
+                                className="details-view-all"
+                                onClick={() => setShowAllMedia(prev => !prev)}
+                            >
+                                {showAllMedia ? "Thu gọn" : `Xem tất cả (${images.length})`}
+                            </button>
+                        )}
+                    </>
+                )}
             </div>
             {conversation.isGroup && (
                 <div className="details-section">
@@ -132,6 +182,14 @@ const DetailPanel = ({ conversation ,
                         </p>
                     )}
                 </div>
+            )}
+            {activeImageIndex >= 0 && (
+                <MediaLightbox
+                    images={images}
+                    index={activeImageIndex}
+                    onClose={() => setActiveImageUrl(null)}
+                    onIndexChange={index => setActiveImageUrl(images[index]?.imageUrl ?? null)}
+                />
             )}
         </div>
     )

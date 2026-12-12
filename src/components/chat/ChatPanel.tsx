@@ -7,6 +7,9 @@ import MessageSearchBar from './MessageSearchBar'
 import type { MessageData } from './types'
 import { MAX_PINNED } from '../../utils/pinStorage'
 import { useMessageSearch } from '../../hooks/useMessageSearch'
+import { collectImageMessages } from '../../utils/messageMedia'
+import MediaLightbox from '../DetailPanel/MediaLightbox'
+import { useMemo, useState } from 'react'
 type ChatPanelProps = {
     conversation: ConversationData | null
     messages: MessageData[]
@@ -38,6 +41,11 @@ export default function ChatPanel({
                                       onTogglePin,
                                   }: ChatPanelProps) {
     const search = useMessageSearch(messages, conversation?.id ?? null)
+    const [activeImageUrl, setActiveImageUrl] = useState<string | null>(null)
+    const images = useMemo(() => collectImageMessages(messages), [messages])
+    const activeImageIndex = activeImageUrl
+        ? images.findIndex(message => message.imageUrl === activeImageUrl)
+        : -1
     if (!conversation) {
         return (
             <div className="chat-empty-state">
@@ -98,6 +106,7 @@ export default function ChatPanel({
                 pinnedIds={pinnedIds}
                 canPinMore={canPinMore}
                 onTogglePin={onTogglePin}
+                onImageClick={message => setActiveImageUrl(message.imageUrl ?? null)}
                 searchKeyword={search.highlightKeyword}
                 activeMatchId={search.activeMatchId}
             />
@@ -106,6 +115,14 @@ export default function ChatPanel({
                 onSendImage={onSendImage}
                 isUploadingImage={isUploadingImage}
             />
+            {activeImageIndex >= 0 && (
+                <MediaLightbox
+                    images={images}
+                    index={activeImageIndex}
+                    onClose={() => setActiveImageUrl(null)}
+                    onIndexChange={index => setActiveImageUrl(images[index]?.imageUrl ?? null)}
+                />
+            )}
         </div>
     )
 }

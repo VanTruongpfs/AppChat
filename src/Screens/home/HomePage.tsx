@@ -86,6 +86,7 @@ export default function HomePage() {
                         isLeavingRoom={isLeavingRoom}
                         leaveRoomError={leaveRoomError}
                         members={currentMembers}
+                        messages={currentMessages}
                     />
                 </section>
             </div>
