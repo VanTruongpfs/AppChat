@@ -4,7 +4,8 @@ import ConversationList from './ConversationList'
 import { useTheme } from '../../hooks/useTheme'
 import { normalizeText } from '../../utils/normalizeText'
 import type { ConversationData } from './Conversation'
-
+import { useAppDispatch } from '../../app/hook'
+import { toggleConversationPriority } from './conversationSlice'
 type ConversationSidebarProps = {
     conversations: ConversationData[]
     selectedConversationId: string | null
@@ -30,20 +31,29 @@ export default function ConversationSidebar({
 
 }: ConversationSidebarProps) {
     const { theme, toggleTheme } = useTheme()
+    const dispatch = useAppDispatch()
+    const [activeTab, setActiveTab] = useState<'priority' | 'other'>('other')
     const [searchKeyword, setSearchKeyword] = useState('')
     const filteredConversations = useMemo(() => {
         const keyword = normalizeText(searchKeyword)
-        if (!keyword) return conversations
-        return conversations.filter(conversation =>
-            normalizeText(conversation.name).includes(keyword)
-        )
-    }, [conversations, searchKeyword])
+        return conversations.filter(conversation => {
+            const matchesTab =
+                activeTab === 'priority'
+                    ? conversation.isPriority
+                    : !conversation.isPriority
+            const matchesSearch =
+                normalizeText(conversation.name).includes(keyword)
+            return matchesTab && matchesSearch
+        })
+    }, [conversations, searchKeyword, activeTab])
     return (
         <section className="conversation-sidebar">
             <HeaderConversationList
                 onCreateRoom={onCreateRoom}
                 searchKeyword={searchKeyword}
                 onSearchChange={setSearchKeyword}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
             />
             <div className="conversation-croll">
                 {isLoadingConversations && (
@@ -65,6 +75,9 @@ export default function ConversationSidebar({
                         conversations={filteredConversations}
                         selectedId={selectedConversationId}
                         onSelect={onSelect}
+                        onTogglePriority={(id) => {
+                            dispatch(toggleConversationPriority(id))
+                        }}
                     />
                 )}
             </div>

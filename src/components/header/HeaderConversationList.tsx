@@ -5,8 +5,10 @@ type HeaderConversationListProps = {
     onCreateRoom: () => void
     searchKeyword: string
     onSearchChange: (value: string) => void
+    activeTab: 'priority' | 'other'
+    onTabChange: (tab: 'priority' | 'other') => void
 }
-export default function HeaderConversationList({onCreateRoom, searchKeyword, onSearchChange}:HeaderConversationListProps) {
+export default function HeaderConversationList({onCreateRoom, searchKeyword, onSearchChange,activeTab,onTabChange}:HeaderConversationListProps) {
     const [showStartChat, setShowStartChat] = useState(false)
     const [showJoinRoom, setShowJoinRoom] = useState(false)
     return (
@@ -60,9 +62,13 @@ export default function HeaderConversationList({onCreateRoom, searchKeyword, onS
                         <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i>
                     </button>
                 </div>
-                <div>
-                    <div>Ưu tiên</div>
-                    <div>Khác</div>
+                <div className="conversation-tabs">
+                    <button type="button" className={activeTab === 'priority' ? 'is-active' : ''} onClick={() => onTabChange('priority')}>
+                        Ưu tiên
+                    </button>
+                    <button type="button" className={activeTab === 'other' ? 'is-active' : ''} onClick={() => onTabChange('other')}>
+                        Khác
+                    </button>
                 </div>
                 {showStartChat && (
                     <StartChatForm onClose={() => setShowStartChat(false)} />

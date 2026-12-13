@@ -199,6 +199,84 @@
   padding: 0;
   list-style: none;
 }
+.home-page .conversation-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.home-page .conversation-row .conversation {
+  flex: 1;
+  min-width: 0;
+  padding-right: 42px;
+}
+.home-page .conversation-row:hover .conversation-menu-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.home-page .conversation-menu-wrapper {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 5;
+  transform: translateY(-50%);
+}
+.home-page .conversation-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.home-page .conversation-menu-btn:hover {
+  color: var(--color-primary);
+  background: var(--color-surface-muted);
+}
+.home-page .conversation-menu-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.home-page .conversation-menu {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  z-index: 10;
+  min-width: 190px;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+.home-page .conversation-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.home-page .conversation-menu button:hover {
+  background: var(--color-surface-muted);
+}
+.home-page .conversation-empty {
+  padding: 16px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
 .home-page .conversation {
   display: flex;
   align-items: center;

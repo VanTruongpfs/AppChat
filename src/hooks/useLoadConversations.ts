@@ -16,6 +16,9 @@ export function useLoadConversations() {
                 dispatch(setConversationLoading(true))
                 dispatch(setConversationError(""))
                 const userList = await getUserList()
+                const savedPriority = JSON.parse(
+                    localStorage.getItem('appchat-conversation-priority') || '{}'
+                ) as Record<string, boolean>
                 const formattedConversations: ConversationData[] =
                     userList.map((item) => {
                         const actionDate = new Date(
@@ -38,7 +41,9 @@ export function useLoadConversations() {
                                 : "Cuộc trò chuyện",
                             time: formattedTime,
                             unreadCount: 0,
-                            isPriority: false,
+                            isPriority: savedPriority[
+                                getConversationId(item.name, item.type === 1)
+                                ] ?? false,
                             isGroup: item.type === 1,
                         }
                     })

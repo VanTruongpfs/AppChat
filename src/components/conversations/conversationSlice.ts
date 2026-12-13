@@ -80,7 +80,15 @@ export const conversationSlice = createSlice({
         clearConversations: () => {
             return initialState;
         },
+        toggleConversationPriority: (state, action: PayloadAction<string>) => {
+            const conversation = state.conversations.find(
+                item => item.id === action.payload
+            )
+            if (conversation) {
+                conversation.isPriority = !conversation.isPriority
+            }
+        },
     },
 })
-export const {setConversations, selectConversation, setConversationLoading, openConversation,setConversationError, addConversationIfMissing,clearConversations,removeConversation} = conversationSlice.actions
+export const {setConversations, selectConversation, setConversationLoading, openConversation,setConversationError, addConversationIfMissing,clearConversations,removeConversation,toggleConversationPriority} = conversationSlice.actions
 export default conversationSlice.reducer
