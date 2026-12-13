@@ -10,6 +10,7 @@ import { useMessageSearch } from '../../hooks/useMessageSearch'
 import { collectImageMessages } from '../../utils/messageMedia'
 import MediaLightbox from '../DetailPanel/MediaLightbox'
 import { useMemo, useState } from 'react'
+import { startCall } from '../../services/zegoService'
 type ChatPanelProps = {
     conversation: ConversationData | null
     messages: MessageData[]
@@ -64,6 +65,9 @@ export default function ChatPanel({
             .getElementById(`message-${message.id}`)
             ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
+    const handleCall = (isVideo: boolean) => {
+        startCall(conversation.name, isVideo).catch(err => alert(err.message))
+    }
     return (
         <div className="chat-panel__content">
             {error && (
@@ -75,6 +79,8 @@ export default function ChatPanel({
                 isCheckingOnline={isCheckingOnline}
                 isSearchOpen={search.isOpen}
                 onToggleSearch={search.isOpen ? search.close : search.open}
+                onVoiceCall={() => handleCall(false)}
+                onVideoCall={() => handleCall(true)}
             />
             {search.isOpen && (
                 <MessageSearchBar

@@ -6,6 +6,8 @@ type ChatHeaderProps = {
     isCheckingOnline: boolean
     isSearchOpen: boolean
     onToggleSearch: () => void
+    onVoiceCall: () => void
+    onVideoCall: () => void
 }
 export default function ChatHeader({
                                        conversation,
@@ -13,6 +15,8 @@ export default function ChatHeader({
                                        isCheckingOnline,
                                        isSearchOpen,
                                        onToggleSearch,
+                                       onVoiceCall,
+                                       onVideoCall,
                                    }: ChatHeaderProps) {
     const statusText = conversation.isGroup
         ? "Phòng chat nhóm"
@@ -61,12 +65,16 @@ export default function ChatHeader({
                 >
                     <i className="bi bi-search" />
                 </button>
-                <button type="button" title="Gọi thoại">
-                    <i className="bi bi-telephone" />
-                </button>
-                <button type="button" title="Gọi video">
-                    <i className="bi bi-camera-video" />
-                </button>
+                {!conversation.isGroup && (
+                    <>
+                        <button type="button" title="Gọi thoại" onClick={onVoiceCall}>
+                            <i className="bi bi-telephone" />
+                        </button>
+                        <button type="button" title="Gọi video" onClick={onVideoCall}>
+                            <i className="bi bi-camera-video" />
+                        </button>
+                    </>
+                )}
                 <button type="button" title="Tùy chọn">
                     <i className="bi bi-three-dots-vertical" />
                 </button>

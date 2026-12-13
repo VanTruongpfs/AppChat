@@ -12,6 +12,7 @@ import { useUserOnlineStatus } from '../../hooks/useUserOnlineStatus'
 import { useLeaveRoom } from '../../hooks/useLeaveRoom'
 import '../../styles/css/HomePage.scss'
 import { useLogout } from '../../hooks/useLogout'
+import { useZegoCall } from '../../hooks/useZegoCall'
 
 
 export default function HomePage() {
@@ -28,6 +29,7 @@ export default function HomePage() {
     const { showCreateRoom, openCreateRoom, closeCreateRoom, handleCreateRoom, isCreatingRoom, createRoomError } = useCreateRoom()
 
     useRealtimeChat(conversations,authUser);
+    useZegoCall(authUser)
     useLoadConversations()
     const {
         currentMessages,
