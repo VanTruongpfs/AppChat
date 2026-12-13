@@ -35,16 +35,19 @@ export function destroyZego() {
     instance = null
 }
 
-export async function startCall(callee: string, isVideo: boolean) {
+export async function startCall(callees: string[], isVideo: boolean): Promise<string[]> {
     if (!instance) throw new Error('Chức năng gọi chưa sẵn sàng')
+    if (callees.length === 0) throw new Error('Không có ai để gọi')
     const { errorInvitees } = await instance.sendCallInvitation({
-        callees: [{ userID: callee, userName: callee }],
+        callees: callees.map(name => ({ userID: name, userName: name })),
         callType: isVideo
             ? ZegoUIKitPrebuilt.InvitationTypeVideoCall
             : ZegoUIKitPrebuilt.InvitationTypeVoiceCall,
         timeout: 60,
     })
-    if (errorInvitees.length > 0) {
-        throw new Error(`${callee} hiện không online để nhận cuộc gọi`)
+    const offline = errorInvitees.map(user => user.userName ?? user.userID)
+    if (offline.length === callees.length) {
+        throw new Error(`${offline.join(', ')} hiện không online để nhận cuộc gọi`)
     }
+    return offline
 }

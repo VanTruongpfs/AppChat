@@ -65,16 +65,12 @@ export default function ChatHeader({
                 >
                     <i className="bi bi-search" />
                 </button>
-                {!conversation.isGroup && (
-                    <>
-                        <button type="button" title="Gọi thoại" onClick={onVoiceCall}>
-                            <i className="bi bi-telephone" />
-                        </button>
-                        <button type="button" title="Gọi video" onClick={onVideoCall}>
-                            <i className="bi bi-camera-video" />
-                        </button>
-                    </>
-                )}
+                <button type="button" title="Gọi thoại" onClick={onVoiceCall}>
+                    <i className="bi bi-telephone" />
+                </button>
+                <button type="button" title="Gọi video" onClick={onVideoCall}>
+                    <i className="bi bi-camera-video" />
+                </button>
                 <button type="button" title="Tùy chọn">
                     <i className="bi bi-three-dots-vertical" />
                 </button>

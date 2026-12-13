@@ -47,6 +47,11 @@ export default function HomePage() {
     const { handleLogout, isLoggingOut } = useLogout()
     const { onlineStatus, isCheckingOnline } = useUserOnlineStatus(selectedConversation)
     const {handleLeaveRoom, isLeavingRoom, leaveRoomError} = useLeaveRoom(selectedConversation)
+    const callees = !selectedConversation
+        ? []
+        : selectedConversation.isGroup
+            ? currentMembers.map(member => member.name).filter(name => name !== authUser)
+            : [selectedConversation.name]
 
     return (
         <>
@@ -79,6 +84,7 @@ export default function HomePage() {
                         isCheckingOnline={isCheckingOnline}
                         pinnedMessages={currentPinned}
                         onTogglePin={handleTogglePin}
+                        callees={callees}
                     />
                 </section>
                 <section className="details-panel">
