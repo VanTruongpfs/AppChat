@@ -12,6 +12,7 @@ import { useUserOnlineStatus } from '../../hooks/useUserOnlineStatus'
 import { useLeaveRoom } from '../../hooks/useLeaveRoom'
 import '../../styles/css/HomePage.scss'
 import { useLogout } from '../../hooks/useLogout'
+import { useZegoCall } from '../../hooks/useZegoCall'
 
 
 export default function HomePage() {
@@ -28,6 +29,7 @@ export default function HomePage() {
     const { showCreateRoom, openCreateRoom, closeCreateRoom, handleCreateRoom, isCreatingRoom, createRoomError } = useCreateRoom()
 
     useRealtimeChat(conversations,authUser);
+    useZegoCall(authUser)
     useLoadConversations()
     const {
         currentMessages,
@@ -45,6 +47,11 @@ export default function HomePage() {
     const { handleLogout, isLoggingOut } = useLogout()
     const { onlineStatus, isCheckingOnline } = useUserOnlineStatus(selectedConversation)
     const {handleLeaveRoom, isLeavingRoom, leaveRoomError} = useLeaveRoom(selectedConversation)
+    const callees = !selectedConversation
+        ? []
+        : selectedConversation.isGroup
+            ? currentMembers.map(member => member.name).filter(name => name !== authUser)
+            : [selectedConversation.name]
 
     return (
         <>
@@ -77,6 +84,7 @@ export default function HomePage() {
                         isCheckingOnline={isCheckingOnline}
                         pinnedMessages={currentPinned}
                         onTogglePin={handleTogglePin}
+                        callees={callees}
                     />
                 </section>
                 <section className="details-panel">

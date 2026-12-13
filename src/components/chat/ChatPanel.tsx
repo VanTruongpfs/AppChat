@@ -10,6 +10,7 @@ import { useMessageSearch } from '../../hooks/useMessageSearch'
 import { collectImageMessages } from '../../utils/messageMedia'
 import MediaLightbox from '../DetailPanel/MediaLightbox'
 import { useMemo, useState } from 'react'
+import { startCall } from '../../services/zegoService'
 type ChatPanelProps = {
     conversation: ConversationData | null
     messages: MessageData[]
@@ -24,6 +25,7 @@ type ChatPanelProps = {
     isCheckingOnline: boolean
     pinnedMessages: MessageData[]
     onTogglePin: (message: MessageData) => void
+    callees: string[]
 }
 export default function ChatPanel({
                                       conversation,
@@ -39,6 +41,7 @@ export default function ChatPanel({
                                       isCheckingOnline,
                                       pinnedMessages,
                                       onTogglePin,
+                                      callees,
                                   }: ChatPanelProps) {
     const search = useMessageSearch(messages, conversation?.id ?? null)
     const [activeImageUrl, setActiveImageUrl] = useState<string | null>(null)
@@ -64,6 +67,13 @@ export default function ChatPanel({
             .getElementById(`message-${message.id}`)
             ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
+    const handleCall = (isVideo: boolean) => {
+        startCall(callees, isVideo)
+            .then(offline => {
+                if (offline.length > 0) alert(`Không gọi được: ${offline.join(', ')} (không online)`)
+            })
+            .catch(err => alert(err.message))
+    }
     return (
         <div className="chat-panel__content">
             {error && (
@@ -75,6 +85,8 @@ export default function ChatPanel({
                 isCheckingOnline={isCheckingOnline}
                 isSearchOpen={search.isOpen}
                 onToggleSearch={search.isOpen ? search.close : search.open}
+                onVoiceCall={() => handleCall(false)}
+                onVideoCall={() => handleCall(true)}
             />
             {search.isOpen && (
                 <MessageSearchBar
