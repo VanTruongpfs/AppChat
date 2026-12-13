@@ -11,6 +11,7 @@ type MessageListProps = {
     pinnedIds?: Set<number>
     canPinMore?: boolean
     onTogglePin?: (message: MessageData) => void
+    onImageClick?: (message: MessageData) => void
     searchKeyword?: string
     activeMatchId?: number | null
 }
@@ -24,6 +25,7 @@ export default function MessageList({
     pinnedIds,
     canPinMore = true,
     onTogglePin,
+    onImageClick,
     searchKeyword = '',
     activeMatchId = null,
 }: MessageListProps) {
@@ -97,6 +99,7 @@ export default function MessageList({
                     isPinned={pinnedIds?.has(message.id) ?? false}
                     canPinMore={canPinMore}
                     onTogglePin={onTogglePin}
+                    onImageClick={onImageClick}
                     searchKeyword={searchKeyword}
                     isActiveMatch={activeMatchId === message.id}
                 />

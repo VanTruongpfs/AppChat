@@ -1,4 +1,5 @@
 import { decodeEmoji } from './emojiCode'
+import type { MessageData } from '../components/chat/types'
 
 export const IMAGE_MESSAGE_PREFIX = '[img]'
 
@@ -76,4 +77,15 @@ export function getOptimizedImageUrl(imageUrl: string, maxWidth = 800): string {
     }
 
     return `${prefix}f_auto,q_auto,w_${maxWidth}/${suffix}`
+}
+
+export function collectImageMessages(messages: MessageData[]): MessageData[] {
+    const seen = new Set<string>()
+    const result: MessageData[] = []
+    for (const message of messages) {
+        if (message.type !== 'image' || !message.imageUrl || seen.has(message.imageUrl)) continue
+        seen.add(message.imageUrl)
+        result.push(message)
+    }
+    return result.sort((a, b) => b.id - a.id)
 }
